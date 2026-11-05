@@ -302,28 +302,11 @@ body[data-view="scan"] .scanscroll{max-height:calc(100vh - 300px)}
   body:not([data-view="overview"]) .top{position:static}
   body[data-view="scan"] .scanscroll{max-height:none}
 }
-.landing-shell{background:linear-gradient(180deg,#101a14 0,#101a14 360px,#f3f5f3 360px,#f3f5f3 100%);padding-bottom:34px}
-.landing-hero{max-width:1580px;margin:0 auto;padding:clamp(54px,8vw,104px) 26px 42px;color:#fff;display:flex;justify-content:space-between;gap:42px;align-items:flex-end}
-.landing-kicker{display:flex;align-items:center;gap:9px;color:#a8b7ad;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-.landing-kicker i{display:block;width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 5px rgba(193,244,65,.12)}
-.landing-hero h1{max-width:760px;margin:18px 0 0;font-size:clamp(36px,5.2vw,78px);line-height:1.04;letter-spacing:-.065em;font-weight:800}
-.landing-hero h1 span{color:var(--lime)}
-.landing-copy{max-width:360px;margin:0 0 5px;color:#aebbb2;font-size:15px;line-height:1.75}
-.landing-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:26px}
-.landing-actions a{display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:800}
-.landing-actions .primary{background:var(--lime);color:#142019}.landing-actions .secondary{border:1px solid #3b4b40;color:#fff}
-.market-strip{max-width:1580px;margin:0 auto;padding:0 26px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.market-stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 6px 18px rgba(20,32,25,.04)}
-.market-stat small{display:block;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.market-stat strong{display:block;margin-top:8px;font-size:24px;letter-spacing:-.04em}.market-stat span{display:block;margin-top:4px;color:var(--muted);font-size:12px}
-.landing-themes{max-width:1580px;margin:28px auto 0}.landing-section-head{display:flex;justify-content:space-between;align-items:end;padding:0 26px 13px}.landing-section-head h2{margin:0;font-size:18px;letter-spacing:-.03em}.landing-section-head p{margin:0;color:var(--muted);font-size:13px}
-.landing-shell .theme-grid{height:auto;min-height:560px}.landing-shell .theme-panel{min-height:560px;overflow:visible}
-@media(max-width:900px){.landing-hero{display:block;padding-top:58px}.landing-copy{margin-top:24px}.market-strip{grid-template-columns:1fr 1fr}.market-stat:last-child{grid-column:1/-1}.landing-shell{background:linear-gradient(180deg,#101a14 0,#101a14 390px,#f3f5f3 390px,#f3f5f3 100%)}}
-@media(max-width:620px){.landing-hero,.market-strip{padding-left:16px;padding-right:16px}.landing-hero h1{font-size:43px}.market-strip{grid-template-columns:1fr}.market-stat:last-child{grid-column:auto}.landing-section-head{padding-left:16px;padding-right:16px;display:block}.landing-section-head p{margin-top:6px}.landing-shell{background:linear-gradient(180deg,#101a14 0,#101a14 430px,#f3f5f3 430px,#f3f5f3 100%)}.landing-shell .theme-grid{min-height:0}.landing-shell .theme-panel{min-height:0}}
 </style>
 </head>
 <body data-view="overview">
 <header class="top"><div class="topline"><div class="brand"><span class="mark">S</span>Signal Book <small>THEME RESEARCH</small></div><div class="context"><b id="context">원전 및 에너지 · 해외</b><span class="freshness" id="freshness"></span><small>실제 스냅샷 / 미연결 데이터 구분</small></div></div><nav class="themes"><div class="themein" id="themes"></div></nav></header>
-<section class="overview" id="overview"><div class="landing-shell"><div class="landing-hero"><div><div class="landing-kicker"><i></i> Theme intelligence, made practical</div><h1>시장을 움직이는 테마를<br><span>한눈에 읽는</span> Signal Book</h1><div class="landing-actions"><a class="primary" href="#themes-list">테마 탐색하기 <span>↓</span></a><a class="secondary" href="#themes-list">오늘의 테마 보기</a></div></div><p class="landing-copy">뉴스를 따라가기보다, 수요와 병목이 만나는 곳을 보세요. 국내외 핵심 종목을 테마별로 묶어 오늘의 흐름과 투자 아이디어를 빠르게 확인합니다.</p></div><div class="market-strip" id="marketStrip"><div class="market-stat"><small>오늘의 시장 범위</small><strong>4개 테마</strong><span>AI · 로봇 · 에너지 · 바이오</span></div><div class="market-stat"><small>커버리지</small><strong>240+ 종목</strong><span>국내외 주요 기업을 한 번에 비교</span></div><div class="market-stat"><small>리서치 방식</small><strong>Theme → Signal</strong><span>배경 · 대표 종목 · 가격 흐름</span></div></div><div class="landing-themes" id="themes-list"><div class="landing-section-head"><div><h2>오늘의 테마 맵</h2><p>테마를 선택하면 관련 종목과 상세 리서치가 열립니다.</p></div></div><div class="theme-grid" id="themeGrid"></div></div></div></section>
+<section class="overview" id="overview"><div class="overview-head"><h1>관심 테마에서<br>주목할 종목 찾기</h1><p>테마 영역을 선택하면 관련 국내·해외 종목이 한 번에 펼쳐집니다. 이후 시장과 지표 기준으로 빠르게 좁혀보세요.</p></div><div class="theme-grid" id="themeGrid"></div></section>
 <main class="layout hidden" id="workspace"><aside class="sidebar"><div class="sidehead"><button class="back-overview" id="backOverview">← 전체 테마</button><div class="path" id="path"></div><div class="markets" id="markets"></div><div class="tools"><input id="search" class="search" type="search" placeholder="종목명·티커 검색"><select id="sort" class="sort"><option value="change">등락률</option><option value="high52">52주 근접도</option><option value="rsi">RSI</option><option value="name">종목명</option></select></div><div class="summary" id="summary"></div></div><div class="stocklist" id="stocklist"></div></aside><div class="wsmain" id="wsmain"><div class="wsbar"><div class="viewtabs" id="viewtabs"></div><div class="data-health" id="dataHealth" role="status"></div></div><article class="detail" id="detail"></article><div class="scanwrap hidden" id="scanview"><div class="scanscroll"><table class="scan" id="scantable"></table></div></div></div></main>
 <script>
 const THEMES=['AI','로봇','원전 및 에너지','바이오'],UPDATED='2026-09-29';

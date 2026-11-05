@@ -299,6 +299,17 @@ body:not([data-view="overview"]) .context small{display:none;margin-top:0;
   color:#a9b8ae;font-size:11.5px;order:-1}
 body:not([data-view="overview"]) #freshness{display:none}
 @media(min-width:1180px){body:not([data-view="overview"]) .context small{display:block}}
+@media(min-width:1001px){.overview,.theme-grid{height:auto;min-height:100vh}.theme-panel{overflow:visible;min-height:100vh}.logo-wall{flex:0 0 auto}}
+/* Theme market metrics and volume leaders */
+.capline{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:#5d6b63;font-weight:700}
+.capline b{font-size:19px;color:var(--ink);letter-spacing:-.025em}
+.capline small{font-size:10px;letter-spacing:0;font-weight:600}
+.volume-heading{margin-top:12px;font-size:11px;font-weight:800;color:#506057}
+.volume-leaders{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.volume-leader{display:inline-flex;gap:5px;align-items:center;padding:5px 8px;border-radius:999px;background:#fff;border:1px solid var(--theme-color);box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-color) 14%,transparent),0 0 15px color-mix(in srgb,var(--theme-color) 34%,transparent);font-size:11px;font-weight:800;color:var(--ink)}
+.volume-leader small{font-size:10px;letter-spacing:0;color:#5d6b63}
+.logo-tile.volume-halo{position:relative;z-index:1;border-color:var(--theme-color)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-color) 22%,transparent),0 0 19px 5px color-mix(in srgb,var(--theme-color) 28%,transparent);background:#fff!important}
+.volume-key{font-size:10px;color:#5d6b63;margin-top:9px;line-height:1.4}
 /* the bar eats ~112px of the viewport the scan table used to have */
 body[data-view="scan"] .scanscroll{max-height:calc(100vh - 300px)}
 @media(max-width:900px){
@@ -325,9 +336,18 @@ AI:[['NVDA','nvidia.com'],['AVGO','broadcom.com'],['AMD','amd.com'],['INTC','int
 '원전 및 에너지':[['CEG','constellationenergy.com'],['Cameco','cameco.com'],['Oklo','oklo.com'],['NuScale','nuscalepower.com'],['UEC','uraniumenergy.com'],['Denison','denisonmines.com'],['UUUU','energyfuels.com'],['BWXT','bwxt.com'],['GEV','gevernova.com'],['Bloom','bloomenergy.com'],['Vistra','vistracorp.com'],['NextEra','nexteraenergy.com'],['Doosan','doosanenerbility.com'],['LS ELC','ls-electric.com'],['Exxon','exxonmobil.com'],['Rio Tinto','riotinto.com']],
 '바이오':[['IOVA','iovance.com'],['ABCL','abcellera.com'],['Samsung Bio','samsungbiologics.com'],['Alteogen','alteogen.com'],['AbbVie','abbvie.com'],['Novartis','novartis.com'],['ROKIT','rokithealthcare.com'],['JS Link','jslink.co.kr']]
 };
-function logoWall(theme){return'<div class="logo-wall" aria-label="'+esc(theme)+' 대표 회사 로고">'+THEME_LOGOS[theme].map(([label,domain])=>'<span class="logo-tile" title="'+esc(label)+'"><img src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain)+'&sz=128" alt="'+esc(label)+' 로고" loading="lazy" referrerpolicy="no-referrer" data-domain="'+esc(domain)+'" onerror="if(this.dataset.fallback!==\'1\'){this.dataset.fallback=\'1\';this.src=\'https://logo.clearbit.com/\'+this.dataset.domain}else{this.hidden=true;this.nextElementSibling.hidden=false}"><span class="logo-fallback" hidden>'+esc(label).slice(0,3)+'</span><em>'+esc(label)+'</em></span>').join('')+'</div>'}
+let themeMetrics={},themeMetricsAsOf=null;
+function themeVolumeLeaders(theme){return STOCKS.filter(s=>s.themes.includes(theme)&&themeMetrics[s.id]?.volume>0).sort((a,b)=>themeMetrics[b.id].volume-themeMetrics[a.id].volume).slice(0,3)}
+function compactVolume(n){return new Intl.NumberFormat('ko-KR',{notation:'compact',maximumFractionDigits:1}).format(n)+'주'}
+function logoWall(theme){
+  const leaders=themeVolumeLeaders(theme).map(s=>[moverLabel(s),logoDomain(s),true]);
+  const seen=new Set(leaders.map(x=>x[1]||x[0]));
+  const rest=THEME_LOGOS[theme].filter(([label,domain])=>!seen.has(domain||label)).map(([label,domain])=>[label,domain,false]);
+  const tiles=[...leaders,...rest].slice(0,THEME_LOGOS[theme].length);
+  return'<div class="logo-wall" aria-label="'+esc(theme)+' 대표 회사 로고">'+tiles.map(([label,domain,halo])=>'<span class="logo-tile'+(halo?' volume-halo':'')+'" title="'+esc(label)+(halo?' · 거래량 상위':'')+'">'+(domain?'<img src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain)+'&sz=128" alt="'+esc(label)+' 로고" loading="lazy" referrerpolicy="no-referrer" data-domain="'+esc(domain)+'" onerror="if(this.dataset.fallback!==\'1\'){this.dataset.fallback=\'1\';this.src=\'https://logo.clearbit.com/\'+this.dataset.domain}else{this.hidden=true;this.nextElementSibling.hidden=false}">':'')+'<span class="logo-fallback"'+(domain?' hidden':'')+'>'+esc(label).slice(0,3)+'</span><em>'+esc(label)+'</em></span>').join('')+'</div>'
+}
 const LOGO_ALIASES={TSLA:'Tesla',005930:'Samsung',000660:'SK hynix',CEG:'CEG',SMR:'NuScale',DNN:'Denison',DNNON:'Denison',LPTH:'LPTH',ISRG:'ISRG',SYM:'SYM',ROK:'ROK',OUST:'OUST',AEVA:'AEVA',HSAI:'HSAI',IOVA:'IOVA',ABCL:'ABCL',URA:'URA',UEC:'UEC',UUUU:'UUUU',BWXT:'BWXT',GEV:'GEV',BE:'Bloom',VST:'Vistra',NEE:'NextEra',ORCL:'ORCL',NVDA:'NVDA',AVGO:'AVGO',AMD:'AMD',INTC:'INTC',TSM:'TSMC',ASML:'ASML',MU:'MU',ARM:'ARM',ANET:'ANET',VRT:'VRT',PLTR:'PLTR',DELL:'Dell'};
-const EXTRA_LOGO_DOMAINS={MSFT:'microsoft.com',AAPL:'apple.com',LIN:'linde.com',BB:'blackberry.com',QCOM:'qualcomm.com',LPTH:'lightpath.com',AMZN:'amazon.com',GOOG:'google.com',GOOGL:'google.com',META:'meta.com',CCJ:'cameco.com',OKLO:'oklo.com',PWR:'quanta.com',FCX:'fcx.com',XOM:'exxonmobil.com',CVX:'chevron.com',ABBV:'abbvie.com',NVS:'novartis.com'};
+const EXTRA_LOGO_DOMAINS={MSFT:'microsoft.com',AAPL:'apple.com',LIN:'linde.com',BB:'blackberry.com',QCOM:'qualcomm.com',LPTH:'lightpath.com',AMZN:'amazon.com',GOOG:'google.com',GOOGL:'google.com',META:'meta.com',CCJ:'cameco.com',OKLO:'oklo.com',PWR:'quanta.com',FCX:'fcx.com',XOM:'exxonmobil.com',CVX:'chevron.com',ABBV:'abbvie.com',NVS:'novartis.com',WULF:'terawulf.com',HL:'hecla.com',APLD:'applieddigital.com','9880.HK':'ubtrobot.com'};
 function logoDomain(s){const label=LOGO_ALIASES[s.id]||s.id;for(const list of Object.values(THEME_LOGOS)){const hit=list.find(x=>x[0]===label);if(hit)return hit[1]}return EXTRA_LOGO_DOMAINS[s.id]||null}
 function logoBadge(s){const domain=logoDomain(s),label=esc(s.id).slice(0,3),fallback='<span class="company-logo company-logo-fallback"'+(domain?' hidden':'')+'>'+label+'</span>';return domain?'<img class="company-logo" src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain)+'&sz=128" alt="'+esc(s.name)+' 로고" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false">'+fallback:fallback}
 const STOCKS=[
@@ -424,7 +444,8 @@ function rows(){let r;if(app.search){/*SB2 search spans the whole universe, not 
 /*SB3 a bare '000500' on the landing tells the reader nothing; the KRX code
   becomes the company name and a US ticker stays the ticker, which IS its name */
 function moverLabel(s){return /^\d/.test(s.id)?s.name:s.id}
-function themeStats(t){/*SB2-4*/let known=STOCKS.filter(x=>x.themes.includes(t)&&Q[x.id]&&Q[x.id].change!=null);if(!known.length)return'';let avg=known.reduce((n,x)=>n+Q[x.id].change,0)/known.length,up=known.filter(x=>Q[x.id].change>0).length,down=known.length-up,pct=Math.round(up/known.length*100),top=known.slice().sort((a,b)=>Math.abs(Q[b.id].change)-Math.abs(Q[a.id].change)).slice(0,3);return'<div class="statband"><div class="statmain"><b class="'+cls(avg)+'">'+(avg>=0?'+':'')+avg.toFixed(2)+'%</b><span>평균 등락률</span></div><div class="statbar"><i style="width:'+pct+'%"></i></div><div class="statmeta"><span>상승 '+up+'</span><span>하락 '+down+'</span><span>'+known.length+'종목</span></div><div class="movers">'+top.map(x=>'<span class="mover '+cls(Q[x.id].change)+'">'+esc(moverLabel(x))+' '+(Q[x.id].change>=0?'+':'')+Q[x.id].change.toFixed(1)+'%</span>').join('')+'</div></div>'}
+function themeStats(t){/*SB2-4*/let known=STOCKS.filter(x=>x.themes.includes(t)&&Q[x.id]&&Q[x.id].change!=null);if(!known.length)return'';let avg=known.reduce((n,x)=>n+Q[x.id].change,0)/known.length,up=known.filter(x=>Q[x.id].change>0).length,down=known.length-up,pct=Math.round(up/known.length*100),top=known.slice().sort((a,b)=>Math.abs(Q[b.id].change)-Math.abs(Q[a.id].change)).slice(0,3);return'<div class="statband"><div class="statmain"><b class="'+cls(avg)+'">'+(avg>=0?'+':'')+avg.toFixed(2)+'%</b><span>평균 등락률</span></div><div class="statbar"><i style="width:'+pct+'%"></i></div><div class="statmeta"><span>상승 '+up+'</span><span>하락 '+down+'</span><span>'+known.length+'종목</span></div><div class="movers">'+top.map(x=>'<span class="mover '+cls(Q[x.id].change)+'">'+esc(moverLabel(x))+' '+(Q[x.id].change>=0?'+':'')+Q[x.id].change.toFixed(1)+'%</span>').join('')+'</div>'+themeMarketStats(t)+'</div>'}
+function themeMarketStats(t){const list=STOCKS.filter(s=>s.themes.includes(t)&&themeMetrics[s.id]?.capUsd>0),leaders=themeVolumeLeaders(t);if(!list.length)return'<div class="capline">평균 시가총액 <b>—</b><small>시장 데이터 연결 중</small></div>';const avg=list.reduce((sum,s)=>sum+themeMetrics[s.id].capUsd,0)/list.length,cap=avg>=1e12?'$'+(avg/1e12).toFixed(2)+'T':'$'+(avg/1e9).toFixed(1)+'B',stamp=themeMetricsAsOf?new Date(themeMetricsAsOf).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';return'<div class="capline">평균 시가총액 <b>'+cap+'</b><small>USD · '+list.length+'/'+STOCKS.filter(s=>s.themes.includes(t)).length+'종목 · '+stamp+'</small></div><div class="volume-heading">거래량 상위 3종목</div><div class="volume-leaders">'+leaders.map(s=>'<span class="volume-leader">'+esc(moverLabel(s))+' <small>'+compactVolume(themeMetrics[s.id].volume)+'</small></span>').join('')+'</div><div class="volume-key">빛나는 로고 = 거래량 상위 3종목 · TradingView</div>'}
 function renderOverview(){document.querySelector('#themeGrid').innerHTML=THEMES.map(t=>{let info=THEME_INFO[t],dom=STOCKS.filter(s=>s.themes.includes(t)&&s.market==='domestic').length,over=STOCKS.filter(s=>s.themes.includes(t)&&s.market==='overseas').length;return'<button class="theme-panel" style="--theme-color:'+info.color+'" data-open-theme="'+esc(t)+'"><small>'+info.eyebrow+'</small><h2>'+esc(t)+'</h2>'+themeStats(t)+'<div class="background"><b>관련 배경</b><p>'+info.text+'</p></div>'+logoWall(t)+'<div class="theme-count"><span><strong>국내 '+dom+'</strong> · 해외 '+over+'</span><span class="theme-arrow">→</span></div></button>'}).join('');document.querySelectorAll('[data-open-theme]').forEach(b=>b.onclick=()=>{app.mode='explore';app.theme=b.dataset.openTheme;app.market='all';app.search='';app.scroll=0;document.querySelector('#search').value='';render();liveRefresh()})}
 function quoteTs(q){return q&&q.marketTs?new Date(q.marketTs*1000):q&&q.asof?new Date(q.asof):null}
 function ageLabel(q){const d=quoteTs(q);if(!d||isNaN(d))return '시각 미확인';const h=Math.max(0,(Date.now()-d.getTime())/36e5);return h<1?'1시간 이내':h<24?Math.round(h)+'시간 전':Math.round(h/24)+'일 전'}
@@ -605,7 +626,19 @@ async function liveRefresh(force){
   finally{ liveBusy=false }
 }
 
-render();refreshDNNON();
+async function loadThemeMetrics(){
+  for(const url of ['/data/theme-metrics-snapshot.json','/api/theme-metrics']){
+    try{
+      const response=await fetch(url,{cache:url.startsWith('/api/')?'default':'force-cache'});
+      if(!response.ok)continue;
+      const data=await response.json();
+      if(!data.quotes||!Object.keys(data.quotes).length)continue;
+      themeMetrics=data.quotes;themeMetricsAsOf=data.asof;
+      if(app.mode==='overview')renderOverview();
+    }catch(_){}
+  }
+}
+render();loadThemeMetrics();refreshDNNON();
 /*SB2-3 first live pull, then a quiet 60s poll while the tab is visible*/
 /*SB2-POLL*/
 /* one proxied call a minute: refresh the open intraday chart, and reuse

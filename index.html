@@ -407,8 +407,12 @@ SYM:['물류 자동화의 고객 확장과 설치 실행','AI 창고 플랫폼|�
 '454910':['협동로봇 판매의 서비스·해외 확장','로봇 라인업|그룹 네트워크','수익성 미검증|밸류 부담','해외 채널|SW 매출 확대','가격 경쟁|산업 CAPEX 둔화','해외 수주 확대','수주·해외 매출·마진','적자 지속','영업손실·현금흐름'],
 '277810':['휴머노이드 기술의 상업 매출 전환','고난도 이동 기술|전략 파트너','낮은 매출 가시성|기대 선반영','양산·공급계약|대기업 협력','개발 지연|테마 변동성','상업 공급계약','수주·양산 일정','상용화 지연','개발 일정·영업손실'],
 '207940':['대규모 CMO 수주잔고의 가동률·마진 전환','세계적 생산능력|장기 계약','설비 가동률 민감|높은 CAPEX','아웃소싱 확대|신규 공장 램프','품질 이슈|경쟁 증설','신규 수주·가동률','백로그·마진','품질·가동 차질','규제 점검·가동률'],
-'196170':['피하주사 플랫폼의 임상·허가 마일스톤','약물전달 기술|글로벌 파트너','일정 의존|수익 변동','추가 라이선스|플랫폼 범용성','허가 지연|특허 분쟁','파트너 허가 진척','임상·허가·마일스톤','개발·법적 지연','허가 일정·소송']
+'196170':['피하주사 플랫폼의 임상·허가 마일스톤','약물전달 기술|글로벌 파트너','일정 의존|수익 변동','추가 라이선스|플랫폼 범용성','허가 지연|특허 분쟁','파트너 허가 진척','임상·허가·마일스톤','개발·법적 지연','허가 일정·소송'],
+NVDA:['데이터센터 매출 성장과 공급 약속의 현금흐름 전환','FY27 2분기 데이터센터 매출 890억 달러|AI 인프라 수요와 제품 경쟁력 확인','장기 공급·용량 약속 확대|수요가 빗나가면 현금흐름 부담','Rubin 플랫폼 생산 확대|차세대 제품 전환이 매출을 지지할 가능성','고객 투자 지연·가격 하락|보증·용량 약속의 손실 가능성','차세대 제품 출하 확대','데이터센터 매출·제품별 출하','AI 인프라 수익성 악화','고객 투자·현금흐름·약속 규모'],
+MSFT:['Azure 성장과 AI 인프라 투자 수익률의 균형','FY26 Azure 및 기타 클라우드 매출 41% 증가|기존 고객 기반과 클라우드 수요 확인','AI 인프라 투자로 클라우드 매출총이익률 하락|성장에도 수익성 압박 가능','상업 계약 잔여액 증가|향후 매출 가시성 확대 가능','전력·GPU·부지 공급 제약|데이터센터 증설과 고객 공급 지연 가능','Azure 성장 지속','Azure 성장률·클라우드 마진','인프라 투자 수익률 둔화','CAPEX·클라우드 마진·현금흐름']
 };
+const RESEARCH_SOURCES={NVDA:'https://investor.nvidia.com/files/doc_financials/2027/NVDA-2027-Q2-10Q-Final-including-exhibits.pdf',MSFT:'https://www.microsoft.com/investor/reports/ar26/'};
+STOCKS.forEach(s=>{if(RESEARCH_SOURCES[s.id])s.ir=RESEARCH_SOURCES[s.id]});
 function profile(id){let x=P[id];if(!x)return{core:'외부 리스트에서 종목 기본정보만 가져왔습니다. 기업별 투자 논리와 근거 데이터는 아직 연결되지 않았습니다.',swot:[['기업별 사실 데이터 미연결','검증 후 분석 예정'],['기업별 사실 데이터 미연결','검증 후 분석 예정'],['기업별 사실 데이터 미연결','검증 후 분석 예정'],['기업별 사실 데이터 미연결','검증 후 분석 예정']],up:{name:'기업별 상승 촉매 데이터 미연결',check:'회사 IR·공시 연결 필요'},down:{name:'기업별 하락 촉매 데이터 미연결',check:'회사 IR·공시 연결 필요'}};let sw=x.slice(1,5).map(v=>v.split('|'));return{core:x[0],swot:sw,up:{name:x[5],check:x[6]},down:{name:x[7],check:x[8]}}}
 const WATCH='★ 워치리스트';/*SB2*/
 const prefs=(()=>{try{return JSON.parse(localStorage.getItem('signal-theme-ui')||'{}')||{}}catch(_){return{}}})(),app={mode:'overview',theme:prefs.theme||'원전 및 에너지',market:prefs.market||'all',selected:prefs.selected||'CEG',period:prefs.period||'6M',sort:prefs.sort||'change',search:'',scroll:0,watch:Array.isArray(prefs.watch)?prefs.watch:[],view:prefs.view==='scan'?'scan':'list',scanSort:prefs.scanSort||'change',scanDir:prefs.scanDir===1?1:-1,tvFor:null},periods=['1D','5D','1M','3M','6M','1Y'];

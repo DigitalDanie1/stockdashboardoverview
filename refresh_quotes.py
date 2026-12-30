@@ -2,11 +2,11 @@
 """
 refresh_quotes.py — Signal Book live-data refresher
 
-Parses the stock universe directly out of dashboard-v2.html (the STOCKS
+Parses the stock universe directly out of index.html (the STOCKS
 array + every addSourceGroup(...) call), maps each ticker to a Yahoo
 Finance symbol, pulls a delayed quote + 1y daily history for each one,
 computes RSI(14) / MA20 / MA60 / a 40-point sparkline, and rewrites the
-LIVE={...} block embedded in dashboard-v2.html between the
+LIVE={...} block embedded in index.html between the
 /*LIVE-DATA-START*/ ... /*LIVE-DATA-END*/ markers.
 
 Stdlib only (urllib, json, re, time, datetime, zoneinfo). No API key,
@@ -41,11 +41,11 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
-HTML_PATH = HERE / "dashboard-v2.html"
-# The Vercel deploy serves index.html; dashboard-v2.html is the same file under
-# its original name. Mirror the refreshed build into both or the site keeps
-# serving the stale snapshot while this script reports success.
-MIRROR_PATHS = [HERE / "index.html"]
+HTML_PATH = HERE / "index.html"
+# index.html is what the site serves and what gets edited, so it is the source.
+# dashboard-v2.html is the same page under its old URL and is only ever written.
+# Reading from it instead would overwrite index.html with an older build.
+MIRROR_PATHS = [HERE / "dashboard-v2.html"]
 
 # Keep this exactly as-is. Yahoo 429s a full Chrome UA string (and an absent
 # one) while answering the bare token instantly — same URL, same IP, same
@@ -113,11 +113,12 @@ KR_SYMBOLS = {
     "488900": "488900.KQ", "900290": "900290.KQ",
 }
 
-MIN_RESOLVED = 220  # spec: fail loudly if fewer than this many of 231 resolve
+EXPECTED_TICKERS = 247  # update when tickers are added to or removed from the page
+MIN_RESOLVED = 236  # spec: fail loudly if fewer than this many resolve
 
 
 # --------------------------------------------------------------------------
-# Universe extraction (kept in lockstep with dashboard-v2.html so this
+# Universe extraction (kept in lockstep with index.html so this
 # script can never drift from the page it feeds).
 # --------------------------------------------------------------------------
 def parse_universe(html):
@@ -377,9 +378,9 @@ def main():
 
     html = HTML_PATH.read_text(encoding="utf-8")
     universe, order = parse_universe(html)
-    print(f"Parsed {len(universe)} unique tickers from dashboard-v2.html")
-    if len(universe) != 231:
-        print(f"ERROR: expected exactly 231 unique tickers, got {len(universe)}. "
+    print(f"Parsed {len(universe)} unique tickers from {HTML_PATH.name}")
+    if len(universe) != EXPECTED_TICKERS:
+        print(f"ERROR: expected exactly {EXPECTED_TICKERS} unique tickers, got {len(universe)}. "
               f"The page's STOCKS/addSourceGroup structure may have changed — "
               f"check the parser regexes before trusting any output.", file=sys.stderr)
         sys.exit(1)
@@ -442,12 +443,12 @@ def main():
         }
         resolved_ids.append(id_)
 
-    print(f"resolved {len(resolved_ids)}/231")
+    print(f"resolved {len(resolved_ids)}/{EXPECTED_TICKERS}")
     if unresolved_ids:
         print(f"unresolved ({len(unresolved_ids)}): {', '.join(unresolved_ids)}")
 
     if len(resolved_ids) < MIN_RESOLVED:
-        print(f"ERROR: only {len(resolved_ids)}/231 resolved (< {MIN_RESOLVED}) — "
+        print(f"ERROR: only {len(resolved_ids)}/{EXPECTED_TICKERS} resolved (< {MIN_RESOLVED}) — "
               f"refusing to write a degraded dataset. Check network access / Yahoo "
               f"availability (rate limiting?) and re-run.", file=sys.stderr)
         sys.exit(1)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch and pin stock logos for the dashboard's fixed 231-security universe."""
+"""Fetch and pin stock logos for every security in data/theme-universe.json."""
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 from pathlib import Path
@@ -12,6 +12,13 @@ UNIVERSE = json.loads((ROOT / 'data/theme-universe.json').read_text())
 ASSETS = ROOT / 'assets/company-logos'
 ASSETS.mkdir(parents=True, exist_ok=True)
 HEADERS = {'User-Agent': 'Mozilla/5.0'}
+
+# Only resolve securities that have no logo yet. Looking an existing one up again
+# can swap in another company once a ticker is delisted and its symbol is still
+# used elsewhere (NYSE:VAL Valaris became LSE:VAL ValiRx in December 2026).
+PINNED_JS = ROOT / 'data/company-logos.js'
+PINNED = json.loads(re.search(r'\{.*\}', PINNED_JS.read_text()).group(0)) if PINNED_JS.exists() else {}
+TODO = [stock for stock in UNIVERSE if stock['id'] not in PINNED]
 
 # TradingView has reused older parent-company icons for these listings.
 # Use the current company's own domain instead.
@@ -28,6 +35,7 @@ DOMAIN_OVERRIDES = {
     '298040': 'hyosungheavyindustries.com',
     'EKSO': 'eksobionics.com',
     'HSAI': 'hesaitech.com',
+    'BRSL': 'brightstarlottery.com',
 }
 URL_OVERRIDES = {
     '042660': 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Hanwha_Ocean_Logo.svg',
@@ -50,7 +58,7 @@ def candidates(stock):
 
 
 refs = {}
-for security in UNIVERSE:
+for security in TODO:
     for symbol in candidates(security):
         refs.setdefault(symbol, []).append(security['id'])
 symbols = list(refs)
@@ -72,7 +80,7 @@ for start in range(0, len(symbols), 100):
                 for ticker in refs[row['s']]:
                     found.setdefault(ticker, slug)
 
-missing = [stock['id'] for stock in UNIVERSE
+missing = [stock['id'] for stock in TODO
            if stock['id'] not in found and stock['id'] not in DOMAIN_OVERRIDES
            and stock['id'] not in URL_OVERRIDES]
 if missing:
@@ -80,7 +88,7 @@ if missing:
 
 jobs = {}
 paths = {}
-for stock in UNIVERSE:
+for stock in TODO:
     ticker = stock['id']
     if ticker in URL_OVERRIDES:
         name = ticker + ('.png' if URL_OVERRIDES[ticker].lower().endswith('.png') else '.svg')
@@ -124,6 +132,7 @@ with ThreadPoolExecutor(max_workers=12) as pool:
 if failures:
     raise SystemExit('\n'.join(failures))
 
+paths = {stock['id']: paths.get(stock['id']) or PINNED[stock['id']] for stock in UNIVERSE}
 script = 'const COMPANY_LOGOS=' + json.dumps(paths, ensure_ascii=False, separators=(',', ':')) + ';\n'
-(ROOT / 'data/company-logos.js').write_text(script)
-print(f'Pinned {len(paths)} securities in {len(jobs)} local logo files.')
+PINNED_JS.write_text(script)
+print(f'Pinned {len(TODO)} new securities; {len(paths)} in total.')
